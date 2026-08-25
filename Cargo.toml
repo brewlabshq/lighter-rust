@@ -66,7 +66,7 @@ rand = "0.8"
 libc = "0.2"
 reqwest-middleware = { version = "0.4.2", features = ["multipart"] }
 reqwest-retry = "0.7.0"
-strum = { version = "0.27.2", features = ["strum_macros"] }
+strum = { version = "0.27.2", features = ["derive"] }
 secrecy = "0.10.3"
 openssl = { version = "0.10", features = ["vendored"] }
 

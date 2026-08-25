@@ -43,7 +43,7 @@ impl RetryableStrategy for TooManyRequestsStrategy {
 pub struct LighterConfig {
     pub base_url: String,
     pub ws_url: String,
-    pub account_index: Option<i32>,
+    pub account_index: Option<i64>,
     pub eth_private_key: Option<SecretString>,
     pub api_key_index: Option<i32>,
     pub api_key_private: Option<SecretString>,
@@ -80,7 +80,7 @@ impl LighterConfig {
         Self::default()
     }
 
-    pub fn with_account_index(mut self, account_index: i32) -> Self {
+    pub fn with_account_index(mut self, account_index: i64) -> Self {
         self.account_index = Some(account_index);
         self
     }
@@ -260,5 +260,18 @@ impl TryFrom<&LighterConfig> for Configuration {
         };
 
         Ok(openapi_config)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::LighterConfig;
+
+    #[test]
+    fn account_index_supports_lighter_64_bit_values() {
+        let account_index = 281_474_976_504_921_i64;
+        let config = LighterConfig::new().with_account_index(account_index);
+
+        assert_eq!(config.account_index, Some(account_index));
     }
 }

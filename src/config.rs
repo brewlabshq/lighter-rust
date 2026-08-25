@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn account_index_supports_lighter_64_bit_values() {
-        let account_index = 281_474_976_504_921_i64;
+        let account_index = i64::from(i32::MAX) + 1;
         let config = LighterConfig::new().with_account_index(account_index);
 
         assert_eq!(config.account_index, Some(account_index));

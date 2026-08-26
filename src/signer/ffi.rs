@@ -29,7 +29,7 @@ pub struct FFISigner {
     private_key: String,
     chain_id: c_int,
     api_key_index: c_int,
-    account_index: c_int,
+    account_index: c_longlong,
     // We should expect more reads than actual writes since the token will most likely have a long expiration
     // In case this does not happen, the implementation could be changed to have a Mutex
     // By using the Arc we ensure to have interior mutability
@@ -41,7 +41,7 @@ impl FFISigner {
         url: &str,
         private_key: SecretString,
         api_key_index: i32,
-        account_index: i32,
+        account_index: i64,
     ) -> Result<Self> {
         let chain_id = std::env::var("LIGHTER_CHAIN_ID")
             .ok()
@@ -49,15 +49,25 @@ impl FFISigner {
             .unwrap_or(if url.contains("mainnet") { 304 } else { 300 });
         let clean_key = private_key.expose_secret().trim_start_matches("0x");
 
-        tracing::info!("Initializing FFISigner: URL={}, ChainID={}, ApiKeyIdx={}, AccountIdx={}", url, chain_id, api_key_index, account_index);
-        tracing::info!("Lighter Private Key: len={} (original), starts_with_0x={}", private_key.expose_secret().len(), private_key.expose_secret().starts_with("0x"));
+        tracing::info!(
+            "Initializing FFISigner: URL={}, ChainID={}, ApiKeyIdx={}, AccountIdx={}",
+            url,
+            chain_id,
+            api_key_index,
+            account_index
+        );
+        tracing::info!(
+            "Lighter Private Key: len={} (original), starts_with_0x={}",
+            private_key.expose_secret().len(),
+            private_key.expose_secret().starts_with("0x")
+        );
 
         let signer = Self {
             url: url.to_string(),
             private_key: clean_key.to_string(),
             chain_id: chain_id as c_int,
             api_key_index: api_key_index as c_int,
-            account_index: account_index as c_int,
+            account_index: account_index as c_longlong,
             auth_token: Arc::new(RwLock::new(None)),
         };
 
@@ -228,7 +238,7 @@ impl FFISigner {
                 c_key.as_ptr() as *mut i8,
                 self.chain_id as c_int,
                 self.api_key_index as c_int,
-                self.account_index as c_longlong,
+                self.account_index,
             );
 
             if !res.is_null() {
